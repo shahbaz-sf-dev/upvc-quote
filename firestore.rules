@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CHANGE THIS to your admin email (same as ADMIN_EMAIL in firebase-config.js), all lowercase.
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'you@example.com'; }
+
+    function loginDoc() { return /databases/$(database)/documents/logins/$(request.auth.uid); }
+    // A signed-in business user whose login is linked to this business, and the business is active.
+    function member(bid) {
+      return request.auth != null && exists(loginDoc()) && get(loginDoc()).data.bid == bid
+        && get(/databases/$(database)/documents/businesses/$(bid)).data.active == true;
+    }
+
+    // username -> hidden login email. Readable so the login page can sign people in by username.
+    match /usernames/{u} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // login (Firebase user) -> business. Only the admin links logins to businesses.
+    match /logins/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    match /businesses/{bid} {
+      allow read: if isAdmin() || member(bid);
+      allow create, delete: if isAdmin();
+      // The admin can change anything; a business can change only its own profile, settings and quote counter.
+      allow update: if isAdmin() || (member(bid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profile', 'settings', 'lastNo', 'updatedAt']));
+
+      match /quotes/{qid} {
+        allow read, write: if member(bid);
+      }
+    }
+  }
+}

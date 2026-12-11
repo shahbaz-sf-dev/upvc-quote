@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e6e8c">
+<title>Quotation · uPVC Quotation</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:100px}
+.qhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:22px 0 0}
+.qhead h1{font-size:clamp(24px,5vw,32px)}.qhead .acts{display:flex;gap:8px}
+.wins{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.win{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.win .paper{aspect-ratio:100/72;border-bottom:1px solid var(--line)}
+.wm{padding:12px 14px 4px;display:grid;gap:2px;font-size:14px;color:var(--mute)}.wm b{color:var(--ink);font-size:16px}
+.wm .amt{font-family:Archivo,sans-serif;font-size:20px;color:var(--ink);white-space:nowrap}
+.wa{display:flex;gap:6px;padding:8px 10px 12px;margin-top:auto}.wa .btn{flex:1;padding:0 8px;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
+.tot{display:grid;gap:8px;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.tot div{display:flex;justify-content:space-between;gap:10px}.tot span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot .gr{background:var(--tl2);border-radius:10px;padding:12px;font-weight:600}.gr span:last-child{font-family:Archivo,sans-serif;font-size:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+.bar b{font-family:Archivo,sans-serif;font-size:22px;display:block;line-height:1.1;white-space:nowrap}.bar small{color:var(--mute);font-size:13px;display:block}
+.bar .bb{display:flex;gap:8px}
+.prev{border:1px solid var(--line);border-radius:12px;aspect-ratio:100/72;max-height:42vh;margin:0 auto;width:100%}
+.pm{font-size:14px;color:var(--mute);margin:8px 0 12px;text-align:center}.pm b{color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.chips button{flex:none;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--tl);color:#fff;border-color:var(--tl)}
+.sf{display:flex;gap:10px;margin-top:16px}.sf .pri{flex:1}
+.warn{color:var(--ac);font-weight:600}
+.ql{display:grid;gap:8px;margin-top:12px}.qr{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.qr div{flex:1;display:grid;font-size:14px;color:var(--mute)}.qr b{color:var(--ink);font-size:15px}.qr .amt{font-family:Archivo,sans-serif;color:var(--ink);font-size:17px;white-space:nowrap}
+.qr .btn{padding:0 12px;font-size:14px}.qr.cur{border-color:var(--tl);background:var(--tl2)}
+</style>
+</head><body>
+<main class="wrap" id="main" hidden>
+  <div class="qhead"><div><h1>Quotation</h1><p class="note" id="hSub"></p></div>
+    <div class="acts"><button class="btn" id="myQ">My quotes</button><button class="btn" id="newQ">New quote</button></div></div>
+
+  <section class="card">
+    <div class="head"><h2>Customer</h2></div>
+    <div class="g2">
+      <label class="f full"><span>Customer name</span><input data-k="cust.name" autocomplete="off"></label>
+      <label class="f"><span>Phone</span><input data-k="cust.phone" inputmode="tel"></label>
+      <label class="f"><span>Quote number</span><input data-k="cust.no"></label>
+      <label class="f full"><span>Site address</span><input data-k="cust.addr"></label>
+      <label class="f"><span>Date</span><input type="date" data-k="cust.date"></label>
+      <label class="f"><span>Valid for (days)</span><input type="number" inputmode="numeric" data-k="cust.valid"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Windows &amp; doors</h2><button class="btn pri" id="addW">+ Add window</button></div>
+    <div class="wins" id="wins"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Totals</h2></div>
+    <div class="g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))">
+      <label class="f"><span>Discount (%)</span><input type="number" inputmode="decimal" data-k="disc"></label>
+      <label class="f"><span>Installation &amp; transport (₹)</span><input type="number" inputmode="decimal" data-k="inst"></label>
+      <label class="f"><span>GST (%)</span><input type="number" inputmode="decimal" data-k="gstPct"></label>
+    </div>
+    <div class="tot" id="tot"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Terms &amp; conditions</h2></div>
+    <label class="f"><span>For this quote only. Change the default in Business profile.</span><textarea rows="6" data-k="terms"></textarea></label>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><div><b id="barT">₹0</b><small id="barS"></small><small id="sync"></small></div><div class="bb"><button class="btn" id="shareB" hidden>Share</button><button class="btn pri" id="pdfB">PDF</button></div></div>
+
+<div class="sheet" id="sheet" hidden><div class="si" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="head"><h2 id="shT">Window</h2><button class="btn" id="shX">Close</button></div>
+  <div class="prev paper" id="prev"></div>
+  <p class="pm" id="pm"></p>
+  <div class="chips" id="chips"></div>
+  <div class="g2">
+    <label class="f full"><span>Location / label</span><input data-e="loc" placeholder="e.g. Kitchen"></label>
+    <label class="f"><span>Width (<i class="u">mm</i>)</span><input data-e="w" data-len type="number" inputmode="decimal" min="0"></label>
+    <label class="f"><span>Height (<i class="u">mm</i>)</span><input data-e="h" data-len type="number" inputmode="decimal" min="0"></label>
+    <label class="f"><span>Panels / shutters</span><input data-e="n" type="number" inputmode="numeric" min="1" max="6"></label>
+    <label class="f"><span>Quantity</span><input data-e="qty" type="number" inputmode="numeric" min="1"></label>
+    <label class="f"><span>Top fixed height (<i class="u">mm</i>)</span><input data-e="top" data-len type="number" inputmode="decimal" min="0" placeholder="0 = none"></label>
+    <label class="f"><span>Base rate (₹/sq.ft)</span><input data-e="rate" type="number" inputmode="decimal"></label>
+    <label class="f"><span>Glass</span><select data-e="glass" id="selG"></select></label>
+    <label class="f"><span>Profile colour</span><select data-e="col" id="selC"></select></label>
+    <label class="chk"><input type="checkbox" data-e="mesh">Insect mesh</label>
+    <label class="chk"><input type="checkbox" data-e="grill">Safety grill</label>
+    <label class="f full"><span>Note (optional, printed on PDF)</span><input data-e="note"></label>
+  </div>
+  <div class="sf"><button class="btn" id="shDel">Delete</button><button class="btn pri" id="shSave">Save window</button></div>
+</div></div>
+
+<div class="sheet" id="qSheet" hidden><div class="si" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="head"><h2 id="qT">My quotes</h2><button class="btn" id="qX">Close</button></div>
+  <label class="f"><span>Search by name, phone or quote number</span><input id="qSearch" type="search"></label>
+  <div class="ql" id="qList"></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module">
+import {$, esc, fmt, inr, today, dmy, addD, getP, setP, clone, units, toast, authMsg, db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit, serverTimestamp,
+  requireBusiness, topBar, mergeSettings, defaultProfile, geo, svg, pdfDraw, words, busy, hideLoader, showLoader, loadingHTML, pause} from './common.js';
+
+const {bid, biz} = await requireBusiness();
+topBar('quote', biz);
+const QKEYS = ['cust', 'items', 'disc', 'inst', 'gstPct', 'terms'];
+const S = Object.assign(mergeSettings(biz.settings), {profile: Object.assign(defaultProfile(biz.name), biz.profile), lastNo: biz.lastNo || '', cust: {}, items: [], disc: 0, inst: 0, qid: null, created: false});
+const U = units(S.unit), len = U.len;
+const qCol = () => collection(db, 'businesses', bid, 'quotes');
+let uid = 1;
+const prodById = id => S.products.find(p => p.id === id);
+const mk = o => { const p = S.products[0] || {id: '', name: 'Window', draw: 'sliding', n: 2, rate: 500};
+  return Object.assign({id: uid++, pid: p.id, pname: p.name, draw: p.draw, loc: '', n: p.n, w: 1200, h: 1200, top: 0, qty: 1, glass: 0, col: 0, mesh: false, grill: false, rate: p.rate, note: ''}, o); };
+const tName = it => (it.pname || 'Window') + (it.n > 1 ? ` · ${it.n} panels` : '');
+const extras = it => [it.mesh && 'Insect mesh', it.grill && 'Safety grill'].filter(Boolean).join(', ');
+function calc(it) { const a = Math.round(it.w*it.h/92903.04*100)/100, per = (+it.rate || 0) + (+(S.glass[it.glass] || [0,0])[1] || 0) + (+(S.cols[it.col] || [0,0])[1] || 0) + (it.mesh ? +S.meshR || 0 : 0) + (it.grill ? +S.grillR || 0 : 0); return {a, per, amt: Math.round(a*(+it.qty || 0)*per)}; }
+function totals() { let sub = 0, area = 0, cnt = 0; for (const it of S.items) { const c = calc(it); sub += c.amt; area += c.a*(+it.qty || 0); cnt += +it.qty || 0; }
+  const da = Math.round(sub*(+S.disc || 0)/100), tx = sub - da + (+S.inst || 0), g = Math.round(tx*(+S.gstPct || 0)/100); return {sub, da, tx, g, grand: tx + g, area, cnt}; }
+
+/* ---------- PDF ---------- */
+function buildPdf() {
+  const {jsPDF} = window.jspdf, d = new jsPDF({unit: 'mm', format: 'a4'}), M = 12, R = 198, P = S.profile, C = S.cust, tt = totals(), rs = n => 'Rs. ' + fmt(n);
+  const tx = (t, x, y, o) => d.text(Array.isArray(t) ? t : String(t), x, y, o || {}), ink = () => d.setTextColor(20,24,28), gr = () => d.setTextColor(91,102,112), font = (w, z) => { d.setFont('helvetica', w); d.setFontSize(z); };
+  const TL = [14,110,140], name = P.shopName || biz.name || '';
+  const top2 = () => { d.addPage(); d.setFillColor(...TL); d.rect(0, 0, 210, 11, 'F'); d.setTextColor(255); font('bold', 9); tx(name, M, 7.2); font('normal', 9); tx('Quotation ' + C.no, R, 7.2, {align: 'right'}); return 19; };
+  // header: logo, shop details, quotation box
+  let lx = M, hb = 30;
+  if (P.logo && P.logoW && P.logoH) { const sc = Math.min(42/P.logoW, 24/P.logoH), w = P.logoW*sc, h = P.logoH*sc;
+    try { d.addImage(P.logo, P.logo.startsWith('data:image/png') ? 'PNG' : 'JPEG', M, 10, w, h); lx = M + w + 5; hb = Math.max(hb, 10 + h); } catch (e) {} }
+  ink(); font('bold', 16); tx(d.splitTextToSize(name, 118 - (lx - M))[0], lx, 15); let hy = 15;
+  if (P.tagline) { font('italic', 9); d.setTextColor(...TL); tx(d.splitTextToSize(P.tagline, 118 - (lx - M))[0], lx, hy += 5); }
+  font('normal', 8.5); gr();
+  for (const l of [P.addr, [P.phone, P.email].filter(Boolean).join('  |  '), P.gst ? 'GSTIN: ' + P.gst : ''].filter(Boolean)) for (const s of d.splitTextToSize(l, 118 - (lx - M)).slice(0, 2)) tx(s, lx, hy += 4.3);
+  hb = Math.max(hb, hy + 3);
+  d.setTextColor(...TL); font('bold', 18); tx('QUOTATION', R, 15, {align: 'right'}); ink(); font('normal', 9);
+  tx('No: ' + C.no, R, 21, {align: 'right'}); tx('Date: ' + dmy(C.date), R, 25.5, {align: 'right'}); tx('Valid till: ' + dmy(addD(C.date, C.valid)), R, 30, {align: 'right'});
+  d.setDrawColor(...TL); d.setLineWidth(.8); d.line(M, hb, R, hb);
+  // customer
+  let y = hb + 8; gr(); font('normal', 8.5); tx('Quotation for', M, y); ink(); font('bold', 12); tx(C.name || '-', M, y + 6); font('normal', 9); let cy = y + 11.5;
+  if (C.phone) { tx('Phone: ' + C.phone, M, cy); cy += 4.5; } if (C.addr) { const ls = d.splitTextToSize('Site: ' + C.addr, 120); tx(ls, M, cy); cy += ls.length*4.2; }
+  gr(); tx(`${tt.cnt} pcs  |  ${tt.area.toFixed(2)} sq.ft total`, R, y + 6, {align: 'right'});
+  y = Math.max(cy, y + 14) + 3; ink(); tx('We are pleased to quote for uPVC windows and doors as per the details and sketches below.', M, y); y += 6;
+  // window cards
+  const CH = 58;
+  S.items.forEach((it, i) => { if (y + CH > 284) y = top2(); const c = calc(it), x = 96;
+    d.setDrawColor(217,224,229); d.setLineWidth(.3); d.roundedRect(M, y, 186, CH - 3, 2, 2, 'S'); pdfDraw(d, geo(it, 78, CH - 6, len), M + 1.5, y + 1.5);
+    ink(); font('bold', 11); tx(d.splitTextToSize(`W${i+1}  ${it.loc || ''}`, 68)[0], x, y + 8); tx(rs(c.amt), R - 3, y + 8, {align: 'right'});
+    font('normal', 9); d.setTextColor(...TL); tx(d.splitTextToSize(tName(it).replace('·', '-'), 98)[0], x, y + 13);
+    const rows = [['Size (W x H)', `${len(it.w)} x ${len(it.h)}` + (+it.top > 0 ? `  (top fixed ${len(it.top)})` : '')], ['Area', c.a.toFixed(2) + ' sq.ft each'], ['Quantity', it.qty],
+      ['Glass', (S.glass[it.glass] || ['-'])[0]], ['Profile colour', (S.cols[it.col] || ['-'])[0]], ['Extras', extras(it) || '-'], ['Rate', rs(c.per) + ' per sq.ft']];
+    rows.forEach((r, j) => { gr(); tx(r[0], x, y + 19.5 + j*4.5); ink(); tx(d.splitTextToSize(String(r[1]), 72)[0], x + 27, y + 19.5 + j*4.5); });
+    if (it.note) { gr(); font('italic', 8.5); tx(d.splitTextToSize('Note: ' + it.note, 98)[0], x, y + 52); }
+    y += CH; });
+  // specifications: each product used, once
+  const used = []; for (const it of S.items) { const k = it.pid || it.pname; if (!used.some(u => u.k === k)) { const p = prodById(it.pid); used.push({k, name: (p && p.name) || it.pname, desc: (p && p.desc) || ''}); } }
+  const specs = used.filter(u => u.desc.trim());
+  if (specs.length) { if (y + 20 > 284) y = top2(); y += 4; ink(); font('bold', 11); tx('Specifications', M, y); y += 6;
+    for (const s of specs) { font('normal', 8.8); const ls = d.splitTextToSize(s.desc, 186); if (y + 5 + ls.length*4 > 284) y = top2();
+      ink(); font('bold', 9.5); tx(s.name, M, y); y += 4.6; gr(); font('normal', 8.8); tx(ls, M, y); y += ls.length*4 + 3; } }
+  // totals
+  if (y + 64 > 284) y = top2(); y += 3; const x1 = 120; font('normal', 9.5);
+  const rows = [['Subtotal', tt.sub]]; if (+S.disc) rows.push([`Discount (${S.disc}%)`, -tt.da]); if (+S.inst) rows.push(['Installation & transport', +S.inst]); rows.push(['Taxable amount', tt.tx], [`GST (${S.gstPct}%)`, tt.g]);
+  const y0 = y; rows.forEach(r => { gr(); tx(r[0], x1, y); ink(); tx((r[1] < 0 ? '- ' : '') + rs(Math.abs(r[1])), R, y, {align: 'right'}); y += 5.6; });
+  d.setFillColor(...TL); d.rect(x1 - 3, y - 3.5, R - x1 + 6, 9, 'F'); d.setTextColor(255); font('bold', 11); tx('Grand total', x1, y + 2.4); tx(rs(tt.grand), R, y + 2.4, {align: 'right'});
+  gr(); font('normal', 8.5); tx('Amount in words', M, y0); ink(); font('bold', 9.5); const wl = d.splitTextToSize('Rupees ' + words(tt.grand) + ' Only', 96); tx(wl, M, y0 + 5);
+  y = Math.max(y + 14, y0 + 5 + wl.length*4.5 + 6);
+  if (S.terms) { if (y + 14 > 284) y = top2(); ink(); font('bold', 10); tx('Terms & conditions', M, y); y += 5.5; font('normal', 8.8); gr();
+    for (const l of d.splitTextToSize(S.terms, 186)) { if (y > 284) { y = top2(); font('normal', 8.8); gr(); } tx(l, M, y); y += 4.3; } }
+  if (y + 24 > 284) y = top2(); y += 10; ink(); font('bold', 10); tx('For ' + name, R, y, {align: 'right'}); font('normal', 9); gr(); tx('Authorised signatory', R, y + 16, {align: 'right'});
+  const np = d.getNumberOfPages(); for (let p = 1; p <= np; p++) { d.setPage(p); font('normal', 7.5); d.setTextColor(140,148,156); tx(`${name}  |  Quotation ${C.no}`, M, 292); tx(`Page ${p} of ${np}`, R, 292, {align: 'right'}); }
+  return d.output('blob');
+}
+
+/* ---------- saving ---------- */
+let tQ, pending = 0;
+function syncMsg() { $('#sync').textContent = pending ? (navigator.onLine ? 'Saving…' : 'Offline · saved on phone, will sync') : (S.created ? 'Saved' : ''); }
+function track(p) { pending++; syncMsg(); p.catch(e => toast('Could not save: ' + authMsg(e))).finally(() => { pending--; syncMsg(); }); }
+function saveQuote() { clearTimeout(tQ); tQ = setTimeout(() => { if (!S.qid || (!S.items.length && !S.cust.name)) return; const t = totals();
+  const data = {...clone(Object.fromEntries(QKEYS.map(k => [k, S[k]]))), total: t.grand, area: +t.area.toFixed(2), count: t.cnt, updatedAt: serverTimestamp()};
+  if (!S.created) { data.createdAt = serverTimestamp(); S.created = true; if (S.cust.no && S.cust.no !== S.lastNo) { S.lastNo = S.cust.no; track(updateDoc(doc(db, 'businesses', bid), {lastNo: S.lastNo})); } }
+  track(setDoc(doc(qCol(), S.qid), data, {merge: true})); }, 900); }
+window.addEventListener('online', syncMsg); window.addEventListener('offline', syncMsg);
+const nextNo = last => { const m = (last || '').match(/^(.*?)(\d+)$/); return m && m[1] === S.prefix ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : (S.prefix || 'Q-') + '001'; };
+function startNew() {
+  S.qid = doc(qCol()).id; S.created = false;
+  S.cust = {name: '', phone: '', addr: '', no: nextNo(S.lastNo), date: today(), valid: (S.cust && S.cust.valid) || 15};
+  S.items = []; S.disc = 0; S.inst = 0; S.gstPct = mergeSettings(biz.settings).gstPct; S.terms = mergeSettings(biz.settings).terms;
+  try { localStorage.setItem('upvc-last-' + bid, S.qid); } catch (e) {}
+  fillStatic(); refresh();
+}
+async function openQuote(id) {
+  const snap = await getDoc(doc(qCol(), id)); if (!snap.exists()) return false; const q = snap.data();
+  S.qid = id; S.created = true; S.cust = Object.assign({name: '', phone: '', addr: '', no: '', date: today(), valid: 15}, q.cust); S.items = q.items || [];
+  S.disc = q.disc || 0; S.inst = q.inst || 0; if (q.gstPct != null) S.gstPct = q.gstPct; if (q.terms != null) S.terms = q.terms;
+  uid = 1; S.items.forEach(it => { if (it.id >= uid) uid = it.id + 1; });
+  try { localStorage.setItem('upvc-last-' + bid, id); } catch (e) {}
+  fillStatic(); refresh(); return true;
+}
+
+/* ---------- screen ---------- */
+let E = null, idx = -1;
+function renderList() {
+  $('#wins').innerHTML = S.items.length ? S.items.map((it, i) => { const c = calc(it); return `<article class="win"><div class="paper">${svg(it, len)}</div><div class="wm"><b>W${i+1} · ${esc(it.loc || 'Untitled')}</b><span>${esc(tName(it))}</span><span>${esc(len(it.w))} × ${esc(len(it.h))} · ${c.a.toFixed(2)} sq.ft × ${+it.qty}</span><span class="amt">${inr(c.amt)}</span></div><div class="wa"><button class="btn" data-a="edit" data-i="${i}">Edit</button><button class="btn" data-a="dup" data-i="${i}">Duplicate</button><button class="btn" data-a="del" data-i="${i}">Remove</button></div></article>`; }).join('')
+    : '<div class="empty">No windows yet. Tap <b>+ Add window</b> to measure the first opening.</div>';
+}
+function refresh() {
+  renderList(); const t = totals();
+  $('#tot').innerHTML = `<div><span>Subtotal</span><span>${inr(t.sub)}</span></div>` + (t.da ? `<div><span>Discount (${+S.disc}%)</span><span>− ${inr(t.da)}</span></div>` : '') + (+S.inst ? `<div><span>Installation &amp; transport</span><span>${inr(S.inst)}</span></div>` : '') + `<div><span>GST (${+S.gstPct}%)</span><span>${inr(t.g)}</span></div><div class="gr"><span>Grand total</span><span>${inr(t.grand)}</span></div>`;
+  $('#barT').textContent = inr(t.grand); $('#barS').textContent = `${t.cnt} pcs · ${t.area.toFixed(1)} sq.ft`;
+  $('#hSub').textContent = `${S.cust.no || ''} · ${S.cust.name || 'New customer'}`; syncMsg();
+}
+function fillStatic() { document.querySelectorAll('[data-k]').forEach(el => { const v = getP(S, el.dataset.k); el.value = v ?? ''; }); }
+function chips() { $('#chips').innerHTML = S.products.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${E.pid === p.id}">${esc(p.name)}</button>`).join('') || '<p class="note">Add products in Business profile first.</p>'; }
+function fillEd() { document.querySelectorAll('[data-e]').forEach(el => { const v = E[el.dataset.e]; if (el.type === 'checkbox') el.checked = !!v; else el.value = el.hasAttribute('data-len') ? U.toU(v) : v; }); }
+function drawPrev() { const ok = E.w >= 100 && E.h >= 100, c = calc(E); $('#prev').innerHTML = ok ? svg(E, len) : '';
+  $('#pm').innerHTML = ok ? `${esc(len(E.w))} × ${esc(len(E.h))} · ${c.a.toFixed(2)} sq.ft × ${+E.qty} @ ${inr(c.per)}/sq.ft = <b>${inr(c.amt)}</b>` : '<span class="warn">Enter width and height (at least 100 mm) to see the sketch.</span>'; $('#shSave').disabled = !ok; }
+function openEd(i) { idx = i; E = i < 0 ? mk({}) : {...S.items[i]}; $('#shT').textContent = i < 0 ? 'Add window' : 'Edit W' + (i+1); $('#shDel').hidden = i < 0;
+  chips(); fillEd(); drawPrev(); $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; }
+function closeEd() { $('#sheet').hidden = true; document.body.style.overflow = ''; E = null; }
+function commit() { saveQuote(); refresh(); }
+
+document.addEventListener('input', e => { const t = e.target;
+  if (t.dataset.k) { setP(S, t.dataset.k, t.type === 'number' ? (t.value === '' ? 0 : +t.value) : t.value); saveQuote(); refresh(); return; }
+  if (t.dataset.e && E) { let v = t.type === 'checkbox' ? t.checked : t.tagName === 'SELECT' ? +t.value : t.type === 'number' ? (t.value === '' ? 0 : +t.value) : t.value;
+    if (t.hasAttribute('data-len')) v = U.fromU(v); E[t.dataset.e] = v; drawPrev(); } });
+$('#chips').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = S.products[+b.dataset.p];
+  Object.assign(E, {pid: p.id, pname: p.name, draw: p.draw, n: p.n, rate: p.rate}); chips(); fillEd(); drawPrev(); };
+$('#addW').onclick = () => openEd(-1); $('#shX').onclick = closeEd; $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeEd(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (E) closeEd(); closeQ(); } });
+$('#shSave').onclick = () => { E.n = Math.max(1, Math.min(6, Math.round(E.n) || 1)); E.qty = Math.max(1, Math.round(E.qty) || 1); if (idx < 0) S.items.push(E); else S.items[idx] = E; closeEd(); commit(); };
+$('#shDel').onclick = () => { const it = S.items.splice(idx, 1)[0], at = idx; closeEd(); commit(); toast('Window removed', () => { S.items.splice(at, 0, it); commit(); }); };
+$('#wins').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.a === 'edit') openEd(i);
+  else if (b.dataset.a === 'dup') { S.items.splice(i + 1, 0, {...S.items[i], id: uid++}); commit(); toast('Duplicated as W' + (i + 2)); }
+  else { const it = S.items.splice(i, 1)[0]; commit(); toast('Removed W' + (i + 1), () => { S.items.splice(i, 0, it); commit(); }); } };
+let armed = 0; $('#newQ').onclick = () => { const b = $('#newQ'); if (!armed) { armed = 1; b.textContent = 'Tap again'; setTimeout(() => { armed = 0; b.textContent = 'New quote'; }, 3000); return; }
+  armed = 0; b.textContent = 'New quote'; startNew(); window.scrollTo(0, 0); };
+
+/* my quotes */
+let QS = [];
+async function showQuotes() { $('#qSheet').hidden = false; document.body.style.overflow = 'hidden'; $('#qList').innerHTML = loadingHTML('Loading quotes…');
+  try { const r = await getDocs(query(qCol(), orderBy('updatedAt', 'desc'), limit(300))); QS = r.docs.map(d => ({id: d.id, ...d.data()})); renderQuotes(); }
+  catch (e) { $('#qList').innerHTML = `<p class="err">Could not load quotes: ${esc(authMsg(e))}</p>`; } }
+function renderQuotes() { const s = $('#qSearch').value.trim().toLowerCase(), l = QS.filter(q => !s || [q.cust?.name, q.cust?.phone, q.cust?.no, q.cust?.addr].join(' ').toLowerCase().includes(s));
+  $('#qList').innerHTML = l.length ? l.map(q => `<div class="qr${q.id === S.qid ? ' cur' : ''}"><div><b>${esc(q.cust?.name || 'No name')}</b><span>${esc(q.cust?.no || '')} · ${esc(dmy(q.cust?.date))} · ${+q.count || 0} pcs</span></div><span class="amt">${inr(q.total)}</span><button class="btn" data-o="${esc(q.id)}">Open</button><button class="btn" data-d="${esc(q.id)}" aria-label="Delete quote">✕</button></div>`).join('')
+    : `<p class="note">${QS.length ? 'No quotes match your search.' : 'No saved quotes yet. A quote saves as soon as you add a window or a customer name.'}</p>`; }
+function closeQ() { $('#qSheet').hidden = true; document.body.style.overflow = ''; }
+$('#myQ').onclick = showQuotes; $('#qX').onclick = closeQ; $('#qSheet').onclick = e => { if (e.target.id === 'qSheet') closeQ(); }; $('#qSearch').oninput = renderQuotes;
+let delArm = null; $('#qList').onclick = async e => { const o = e.target.closest('[data-o]'), d = e.target.closest('[data-d]');
+  if (o) { busy(o, true); if (await openQuote(o.dataset.o)) { closeQ(); window.scrollTo(0, 0); } else { busy(o, false); toast('That quote no longer exists'); } }
+  if (d) { const id = d.dataset.d; if (delArm !== id) { delArm = id; d.textContent = 'Delete?'; setTimeout(() => { if (delArm === id) { delArm = null; d.textContent = '✕'; } }, 3000); return; }
+    delArm = null; track(deleteDoc(doc(qCol(), id))); QS = QS.filter(q => q.id !== id); if (id === S.qid) startNew(); renderQuotes(); toast('Quote deleted'); } };
+
+/* pdf + share */
+const pdfName = () => ('Quotation ' + (S.cust.no || '') + ' ' + (S.cust.name || '')).replace(/[^\w\s.-]/g, '').trim().replace(/\s+/g, ' ') + '.pdf';
+function ready() { if (!window.jspdf) { toast('PDF engine is still loading, try again in a moment'); return false; } if (!S.items.length) { toast('Add at least one window first'); return false; } return true; }
+$('#pdfB').onclick = async () => { if (!ready()) return; const b = $('#pdfB'); busy(b, true); await pause(); try { const blob = buildPdf(), u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = pdfName(); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast('PDF downloaded'); } catch (err) { toast('Could not build the PDF: ' + (err && err.message || err)); } busy(b, false); };
+try { if (navigator.canShare && navigator.canShare({files: [new File(['x'], 't.pdf', {type: 'application/pdf'})]})) $('#shareB').hidden = false; } catch (e) {}
+$('#shareB').onclick = async () => { if (!ready()) return; const b = $('#shareB'); busy(b, true); await pause(); let f; try { f = new File([buildPdf()], pdfName(), {type: 'application/pdf'}); } catch (err) { busy(b, false); toast('Could not build the PDF: ' + (err.message || err)); return; } busy(b, false);
+  try { await navigator.share({files: [f], title: pdfName()}); } catch (err) { if (err && err.name !== 'AbortError') toast('Could not share: ' + (err.message || err)); } };
+
+/* start */
+$('#selG').innerHTML = S.glass.map((g, i) => `<option value="${i}">${esc(g[0])}</option>`).join('');
+$('#selC').innerHTML = S.cols.map((c, i) => `<option value="${i}">${esc(c[0])}</option>`).join('');
+document.querySelectorAll('.u').forEach(u => u.textContent = U.name);
+$('#main').hidden = false; $('#bar').hidden = false;
+let last = null; try { last = localStorage.getItem('upvc-last-' + bid); } catch (e) {}
+let ok = false; if (last) { try { ok = await openQuote(last); } catch (e) {} }
+if (!ok) startNew();
+hideLoader();
+</script>
+</body></html>

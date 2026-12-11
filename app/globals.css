@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* VOICE: a fabricator's tool that is quick, trustworthy and a little playful
+   PALETTE: profile white, glass teal, coral action, sunny highlight
+   TYPE: Bricolage Grotesque for headings, Inter for everything else */
+:root {
+  color-scheme: light;
+  --bg: #eef3f6;
+  --card: #ffffff;
+  --card-2: #f6f9fb;
+  --ink: #12181d;
+  --mute: #5b6670;
+  --line: #dde5ea;
+  --brand: #0e6e8c;
+  --brand-2: #e2f2f7;
+  --brand-ink: #0a5770;
+  --accent: #ff5a36;
+  --accent-2: #ffe9e3;
+  --sun: #ffc83d;
+  --ok: #17924f;
+  --glass: #cfe6ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b1115;
+    --card: #141c22;
+    --card-2: #1a242b;
+    --ink: #e7edf1;
+    --mute: #93a1ac;
+    --line: #26323b;
+    --brand: #2aa3c6;
+    --brand-2: #10303b;
+    --brand-ink: #7fd3ea;
+    --accent: #ff6d4d;
+    --accent-2: #3a1e17;
+    --glass: #1f4b5a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-sun: var(--sun);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+  --shadow-soft: 0 1px 2px rgb(16 24 32 / 0.04), 0 8px 24px -12px rgb(16 24 32 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 24 32 / 0.06), 0 18px 40px -16px rgb(14 110 140 / 0.35);
+}
+
+@layer base {
+  * { min-width: 0; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    background:
+      radial-gradient(1200px 500px at 110% -10%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 60%),
+      radial-gradient(900px 400px at -10% 0%, color-mix(in oklab, var(--sun) 14%, transparent), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    overflow-x: clip;
+  }
+  h1, h2, h3 { font-family: var(--font-bricolage), var(--font-inter), sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+  input, select, textarea, button { font: inherit; font-size: 16px; color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+.paper { background: #fff; }
+.paper svg { width: 100%; height: 100%; display: block; }
+.tabular { font-variant-numeric: tabular-nums; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Printing the cutting list: only the sheet itself */
+@media print {
+  body { background: #fff !important; color: #000; }
+  .no-print { display: none !important; }
+  .print-card { break-inside: avoid; box-shadow: none !important; border-color: #bbb !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

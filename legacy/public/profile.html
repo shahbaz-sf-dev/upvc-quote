@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e6e8c">
+<title>Business profile · uPVC Quotation</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:70px}
+.logo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lbox{width:160px;height:90px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;background:#fff;color:#5b6670;font-size:13px;overflow:hidden}
+.lbox img{max-width:100%;max-height:100%;object-fit:contain}
+.prods{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.prod{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.prod .paper{aspect-ratio:100/60;border-bottom:1px solid var(--line)}
+.prod .g2{padding:12px}
+.rows{display:grid;gap:8px}.rw{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:end}
+.x{min-width:44px;padding:0}
+.seg{display:flex;gap:8px}.seg label{flex:1;min-height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.seg input{position:absolute;opacity:0}.seg label:has(input:checked){background:var(--tl);color:#fff;border-color:var(--tl)}
+.status{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5;font-size:14px;color:var(--mute)}
+</style>
+</head><body>
+<main class="wrap" id="main" hidden>
+  <div class="title"><h1>Business profile</h1><p class="note">Everything here appears on your quotation PDFs. Changes save automatically.</p></div>
+
+  <section class="card">
+    <div class="head"><h2>Shop details</h2></div>
+    <div class="logo">
+      <div class="lbox" id="lbox">No logo</div>
+      <div style="display:grid;gap:8px">
+        <label class="btn" style="cursor:pointer">Upload logo<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button class="btn" id="logoX">Remove logo</button>
+      </div>
+    </div>
+    <p class="note">PNG or JPG. A wide logo on a white or transparent background looks best.</p>
+    <div class="g2" style="margin-top:14px">
+      <label class="f full"><span>Shop / company name</span><input data-k="profile.shopName"></label>
+      <label class="f full"><span>Tagline (optional)</span><input data-k="profile.tagline" placeholder="e.g. uPVC windows & doors since 2015"></label>
+      <label class="f full"><span>Address</span><textarea rows="2" data-k="profile.addr"></textarea></label>
+      <label class="f"><span>Phone</span><input data-k="profile.phone" inputmode="tel"></label>
+      <label class="f"><span>Email</span><input data-k="profile.email" inputmode="email"></label>
+      <label class="f full"><span>GST number</span><input data-k="profile.gst" autocapitalize="characters"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Products &amp; descriptions</h2><button class="btn pri" id="addP">+ Add product</button></div>
+    <p class="note" style="margin:0 0 14px">Each product appears when you add a window to a quotation. Its description is printed in the PDF's specifications section. The starting descriptions are examples, so rewrite them for your products.</p>
+    <div class="prods" id="prods"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Glass, colours &amp; extras</h2></div>
+    <p class="sub" style="font-weight:600;margin:0 0 8px">Glass options (add-on ₹/sq.ft)</p>
+    <div class="rows" id="glassR"></div><button class="btn" data-add="glass" style="margin-top:8px">+ Glass option</button>
+    <p class="sub" style="font-weight:600;margin:18px 0 8px">Profile colours (add-on ₹/sq.ft)</p>
+    <div class="rows" id="colsR"></div><button class="btn" data-add="cols" style="margin-top:8px">+ Colour</button>
+    <div class="g2" style="margin-top:18px">
+      <label class="f"><span>Insect mesh add-on (₹/sq.ft)</span><input type="number" inputmode="decimal" data-k="settings.meshR"></label>
+      <label class="f"><span>Safety grill add-on (₹/sq.ft)</span><input type="number" inputmode="decimal" data-k="settings.grillR"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Quotation defaults</h2></div>
+    <p style="font-weight:600;margin:0 0 8px">Measure sizes in</p>
+    <div class="seg"><label><input type="radio" name="unit" value="mm" data-k="settings.unit">Millimetres</label><label><input type="radio" name="unit" value="in" data-k="settings.unit">Inches</label></div>
+    <div class="g2" style="margin-top:14px">
+      <label class="f"><span>GST (%)</span><input type="number" inputmode="decimal" data-k="settings.gstPct"></label>
+      <label class="f"><span>Quote number prefix</span><input data-k="settings.prefix"></label>
+      <label class="f full"><span>Terms &amp; conditions</span><textarea rows="7" data-k="settings.terms"></textarea></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Change password</h2></div>
+    <form id="pwF" class="g2">
+      <label class="f full"><span>Current password</span><input type="password" id="pwC" autocomplete="current-password" required></label>
+      <label class="f"><span>New password</span><input type="password" id="pwN" autocomplete="new-password" minlength="6" required></label>
+      <label class="f"><span>Repeat new password</span><input type="password" id="pwR" autocomplete="new-password" minlength="6" required></label>
+      <p class="err full" id="pwE"></p>
+      <button class="btn full" id="pwGo">Change password</button>
+    </form>
+  </section>
+</main>
+<div class="status" id="st" hidden><span id="stT">All changes saved</span><a class="btn pri" href="quote.html">Go to quotation</a></div>
+
+<script type="module">
+import {$, esc, auth, db, doc, updateDoc, serverTimestamp, requireBusiness, topBar, mergeSettings, packSettings, defaultProfile, DRAW, svg, units, getP, setP, clone, toast, authMsg,
+  reauthenticateWithCredential, updatePassword, EmailAuthProvider, busy, hideLoader} from './common.js';
+
+const {user, bid, biz} = await requireBusiness();
+topBar('profile', biz);
+const B = {profile: Object.assign(defaultProfile(biz.name), biz.profile), settings: mergeSettings(biz.settings)};
+$('#main').hidden = false; $('#st').hidden = false;
+
+let t, pending = 0;
+function save() {
+  clearTimeout(t); $('#stT').textContent = 'Saving…';
+  t = setTimeout(async () => { pending++;
+    try { await updateDoc(doc(db, 'businesses', bid), {profile: clone(B.profile), settings: packSettings(B.settings), updatedAt: serverTimestamp()}); }
+    catch (e) { toast('Could not save: ' + authMsg(e)); }
+    pending--; if (!pending) $('#stT').textContent = navigator.onLine ? 'All changes saved' : 'Offline · saved on phone, will sync'; }, 700);
+}
+
+/* simple fields */
+function fill() { document.querySelectorAll('[data-k]').forEach(el => { const v = getP(B, el.dataset.k); if (el.type === 'radio') el.checked = el.value === v; else el.value = v ?? ''; }); }
+document.addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.k) return;
+  setP(B, el.dataset.k, el.type === 'number' ? (el.value === '' ? 0 : +el.value) : el.value);
+  const m = el.dataset.k.match(/^settings\.products\.(\d+)\.(draw|n)$/); if (m) prev(+m[1]);
+  save();
+});
+
+/* logo */
+function showLogo() { $('#lbox').innerHTML = B.profile.logo ? `<img src="${esc(B.profile.logo)}" alt="Logo">` : 'No logo'; $('#logoX').hidden = !B.profile.logo; }
+async function readLogo(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('That file is not an image we can read.')); img.src = url; });
+  const sc = Math.min(1, 600/img.naturalWidth, 300/img.naturalHeight), w = Math.max(1, Math.round(img.naturalWidth*sc)), h = Math.max(1, Math.round(img.naturalHeight*sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const draw = white => { x.clearRect(0, 0, w, h); if (white) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); } x.drawImage(img, 0, 0, w, h); };
+  const png = file.type !== 'image/jpeg'; draw(!png);
+  let data = c.toDataURL(png ? 'image/png' : 'image/jpeg', .88);
+  if (data.length > 300000) { draw(true); data = c.toDataURL('image/jpeg', .82); }
+  URL.revokeObjectURL(url); return {data, w, h};
+}
+$('#logoIn').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  const lb = document.querySelector('label.btn'); lb.setAttribute('aria-busy', 'true');
+  try { const {data, w, h} = await readLogo(f); Object.assign(B.profile, {logo: data, logoW: w, logoH: h}); showLogo(); save(); toast('Logo updated'); }
+  catch (err) { toast(err.message); } lb.setAttribute('aria-busy', 'false'); e.target.value = ''; };
+$('#logoX').onclick = () => { Object.assign(B.profile, {logo: '', logoW: 0, logoH: 0}); showLogo(); save(); };
+
+/* products */
+const U = () => units(B.settings.unit);
+function prev(i) { const p = B.settings.products[i], el = document.querySelector(`.pv[data-i="${i}"]`); if (p && el) el.innerHTML = svg({draw: p.draw, n: p.n, w: 1200, h: 1200}, U().len, 100, 60); }
+function renderProds() {
+  const opts = Object.entries(DRAW).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('#prods').innerHTML = B.settings.products.map((p, i) => `<div class="prod">
+    <div class="paper pv" data-i="${i}"></div>
+    <div class="g2">
+      <label class="f full"><span>Product name</span><input data-k="settings.products.${i}.name"></label>
+      <label class="f full"><span>Sketch style</span><select data-k="settings.products.${i}.draw">${opts}</select></label>
+      <label class="f"><span>Default panels</span><input type="number" min="1" max="6" inputmode="numeric" data-k="settings.products.${i}.n"></label>
+      <label class="f"><span>Base rate (₹/sq.ft)</span><input type="number" inputmode="decimal" data-k="settings.products.${i}.rate"></label>
+      <label class="f full"><span>Description (printed on PDF)</span><textarea rows="4" data-k="settings.products.${i}.desc"></textarea></label>
+      <button class="btn full" data-delp="${i}">Remove product</button>
+    </div></div>`).join('') || '<p class="note">No products. Add at least one so you can make quotations.</p>';
+  B.settings.products.forEach((p, i) => prev(i)); fill();
+}
+$('#addP').onclick = () => { B.settings.products.push({id: 'p' + Date.now().toString(36), name: 'New product', draw: 'sliding', n: 2, rate: 500, desc: ''}); renderProds(); save();
+  document.querySelector('.prod:last-child input')?.focus(); };
+let armP = null;
+$('#prods').onclick = e => { const b = e.target.closest('[data-delp]'); if (!b) return; const i = +b.dataset.delp;
+  if (armP !== i) { armP = i; b.textContent = 'Tap again to remove'; setTimeout(() => { if (armP === i) { armP = null; b.textContent = 'Remove product'; } }, 3000); return; }
+  armP = null; const gone = B.settings.products.splice(i, 1)[0]; renderProds(); save();
+  toast('Removed ' + gone.name, () => { B.settings.products.splice(i, 0, gone); renderProds(); save(); }); };
+
+/* glass and colour lists */
+function renderRows(key) {
+  $('#' + key + 'R').innerHTML = B.settings[key].map((r, i) => `<div class="rw">
+    <label class="f"><span>Name</span><input data-k="settings.${key}.${i}.0"></label>
+    <label class="f"><span>₹/sq.ft</span><input type="number" inputmode="decimal" data-k="settings.${key}.${i}.1"></label>
+    <button class="btn x" data-delr="${key}.${i}" aria-label="Remove">✕</button></div>`).join('');
+  fill();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-delr]');
+  if (a) { B.settings[a.dataset.add].push(['New option', 0]); renderRows(a.dataset.add); save(); }
+  if (d) { const [k, i] = d.dataset.delr.split('.'); if (B.settings[k].length < 2) { toast('Keep at least one option'); return; }
+    const gone = B.settings[k].splice(+i, 1)[0]; renderRows(k); save(); toast('Removed ' + gone[0], () => { B.settings[k].splice(+i, 0, gone); renderRows(k); save(); }); }
+});
+
+/* password */
+$('#pwF').onsubmit = async e => { e.preventDefault(); $('#pwE').textContent = '';
+  if ($('#pwN').value !== $('#pwR').value) { $('#pwE').textContent = 'The new passwords do not match.'; return; }
+  busy($('#pwGo'), true);
+  try { await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, $('#pwC').value)); await updatePassword(user, $('#pwN').value);
+    e.target.reset(); toast('Password changed'); }
+  catch (err) { $('#pwE').textContent = err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' ? 'Current password is wrong.' : authMsg(err); }
+  busy($('#pwGo'), false); };
+
+showLogo(); renderProds(); renderRows('glass'); renderRows('cols'); fill(); hideLoader();
+window.addEventListener('online', () => save());
+</script>
+</body></html>
